@@ -1,6 +1,7 @@
 import React from "react";
 import { Box, Text } from "ink";
 import { theme } from "./theme.js";
+import { relPath } from "../platform.js";
 import type { Message, Part } from "../store.js";
 
 const ICONS: Record<string, string> = {
@@ -18,7 +19,7 @@ const ICONS: Record<string, string> = {
 };
 
 function summarize(name: string, input: Record<string, any> = {}): string {
-  const rel = (p?: string) => (p ? p.replace(process.cwd() + "/", "") : "");
+  const rel = relPath;
   switch (name) {
     case "Bash":
       return input.command ?? input.description ?? "";

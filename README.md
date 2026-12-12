@@ -7,6 +7,7 @@ así que usa el login que ya tienes. No extrae ni reutiliza tokens.
 
 ## Requisitos
 - Node 20+
+- Linux o Windows 10+ (en Windows, usa Windows Terminal o PowerShell)
 - Claude Code instalado y con sesión iniciada (`claude`)
 
 ## Instalación
@@ -28,4 +29,4 @@ npm run typecheck
 Tab: Build/Plan · Esc: interrumpir · Shift+Enter: nueva línea · Ctrl+N: nueva sesión · Ctrl+C: salir
 Comandos: /new /sessions /models /agents /clear /help /exit
 
-Sesiones guardadas en `~/.local/share/sesioncode/`.
+Sesiones guardadas en `~/.local/share/sesioncode/` (Linux) o `%APPDATA%\sesioncode\` (Windows).

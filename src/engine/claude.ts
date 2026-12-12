@@ -1,5 +1,6 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { createInterface } from "node:readline";
+import { spawnShell, isWin } from "../platform.js";
 
 /**
  * Motor de SesionCode: usa el CLI oficial `claude` (Claude Code) ya autenticado
@@ -33,7 +34,6 @@ export interface Run {
 export function runClaude(opts: RunOptions, emit: (e: EngineEvent) => void): Run {
   const args = [
     "-p",
-    opts.prompt,
     "--output-format",
     "stream-json",
     "--verbose",
@@ -47,7 +47,10 @@ export function runClaude(opts: RunOptions, emit: (e: EngineEvent) => void): Run
 
   let child: ChildProcess;
   try {
-    child = spawn("claude", args, { cwd: opts.cwd, stdio: ["ignore", "pipe", "pipe"] });
+    child = spawn("claude", args, { cwd: opts.cwd, stdio: ["pipe", "pipe", "pipe"], shell: spawnShell, windowsHide: true });
+    // El prompt va por stdin: evita problemas de comillas/escape en Windows (cmd).
+    child.stdin?.on("error", () => {});
+    child.stdin?.end(opts.prompt);
   } catch (err: any) {
     emit({ type: "error", message: `No se pudo lanzar 'claude': ${err.message}` });
     return { stop() {} };
@@ -140,7 +143,8 @@ export function runClaude(opts: RunOptions, emit: (e: EngineEvent) => void): Run
     stop() {
       if (!finished) {
         finished = true;
-        child.kill("SIGINT");
+        if (isWin && child.pid) spawn("taskkill", ["/pid", String(child.pid), "/T", "/F"], { windowsHide: true });
+        else child.kill("SIGINT");
         emit({ type: "done", error: "interrumpido" });
       }
     },
@@ -150,7 +154,7 @@ export function runClaude(opts: RunOptions, emit: (e: EngineEvent) => void): Run
 /** Comprueba que Claude Code está disponible y logueado. */
 export function checkAuth(): Promise<{ ok: boolean; detail: string }> {
   return new Promise((resolve) => {
-    const c = spawn("claude", ["auth", "status"], { stdio: ["ignore", "pipe", "pipe"] });
+    const c = spawn("claude", ["auth", "status"], { stdio: ["ignore", "pipe", "pipe"], shell: spawnShell, windowsHide: true });
     let out = "";
     c.stdout.on("data", (d) => (out += d));
     c.stderr.on("data", (d) => (out += d));

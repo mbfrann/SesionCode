@@ -1,5 +1,5 @@
 import { mkdirSync, readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
-import { homedir } from "node:os";
+import { dataDir } from "./platform.js";
 import { join } from "node:path";
 
 export type Part =
@@ -26,7 +26,7 @@ export interface Session {
   messages: Message[];
 }
 
-const DIR = join(process.env.XDG_DATA_HOME ?? join(homedir(), ".local", "share"), "sesioncode", "sessions");
+const DIR = join(dataDir(), "sesioncode", "sessions");
 
 function ensure() {
   mkdirSync(DIR, { recursive: true });

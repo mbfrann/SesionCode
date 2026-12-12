@@ -1,6 +1,7 @@
 import React from "react";
 import { Text } from "ink";
 import { theme } from "./theme.js";
+import { relPath } from "../platform.js";
 import type { Message, Part } from "../store.js";
 
 /** Cada fila es exactamente una línea de pantalla, para poder hacer scroll por líneas. */
@@ -40,7 +41,7 @@ const ICONS: Record<string, string> = {
 };
 
 function summarize(name: string, input: Record<string, any> = {}): string {
-  const rel = (p?: string) => (p ? p.replace(process.cwd() + "/", "") : "");
+  const rel = relPath;
   switch (name) {
     case "Bash": return String(input.command ?? input.description ?? "").replace(/\n/g, " ");
     case "Read": case "Write": case "Edit": case "MultiEdit": return rel(input.file_path);
